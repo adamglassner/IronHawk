@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The parts of IronHawk that don't depend on Windows: one-time codes, otpauth:// links, and the encrypted
+       account file and backup formats (the same formats IronHawk for Android reads and writes). -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>IronHawk.Core</RootNamespace>
+    <Company>Bytehawk Studio</Company>
+    <Copyright>© 2026 Bytehawk Studio</Copyright>
+  </PropertyGroup>
+
+</Project>

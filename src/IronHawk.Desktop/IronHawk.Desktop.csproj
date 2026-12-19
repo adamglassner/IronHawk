@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>IronHawk</RootNamespace>
+    <AssemblyName>IronHawk</AssemblyName>
+    <Product>IronHawk</Product>
+    <Company>Bytehawk Studio</Company>
+    <Authors>Bytehawk Studio</Authors>
+    <Description>IronHawk: a local-only authenticator for two-step sign-in codes.</Description>
+    <!-- Releasing: change this and push to main. CI builds, tests and publishes GitHub Release v<Version>. -->
+    <Version>1.0.0</Version>
+    <Copyright>© 2026 Bytehawk Studio</Copyright>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ApplicationIcon>Assets\ironhawk.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(PublishSingleFile)' == 'true'">
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Reads setup QR codes (from the screen, an image or the clipboard) and draws them (Show QR code). -->
+    <PackageReference Include="ZXing.Net" Version="0.16.9" />
+    <!-- DPAPI: keeps the account file's key tied to this Windows account. -->
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\IronHawk.Core\IronHawk.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\ironhawk.ico" />
+    <Resource Include="Assets\ironhawk.png" />
+    <Resource Include="Assets\Fonts\*.ttf" />
+  </ItemGroup>
+
+</Project>
