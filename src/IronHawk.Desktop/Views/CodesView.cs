@@ -188,14 +188,14 @@ public sealed class CodesView : UserControl
         var buttons = new WrapPanel { Margin = new Thickness(0, 14, 0, 0) };
         buttons.Children.Add(Ui.Button(Ic.QrCode, "Scan screen", "PrimaryButton", (_, _) => MainWindow.Instance?.AddAccount(scanFirst: true)).Also(b => b.Margin = new Thickness(0, 0, 10, 10)));
         buttons.Children.Add(Ui.Button(Ic.Key, "Enter a setup key", click: (_, _) => MainWindow.Instance?.AddAccount())
-            .Also(b => { b.Margin = new Thickness(0, 0, 10, 10); b.SetResourceReference(ForegroundProperty, "Brush.HeroText"); b.SetResourceReference(BorderBrushProperty, "Brush.HeroMuted"); }));
+            .Also(b => { b.Margin = new Thickness(0, 0, 10, 10); HeroOutline(b); }));
         buttons.Children.Add(Ui.Button(Ic.Import, "Restore a backup", click: (_, _) => MainWindow.Instance?.GoTo("backup"))
-            .Also(b => { b.Margin = new Thickness(0, 0, 0, 10); b.SetResourceReference(ForegroundProperty, "Brush.HeroText"); b.SetResourceReference(BorderBrushProperty, "Brush.HeroMuted"); }));
+            .Also(b => { b.Margin = new Thickness(0, 0, 0, 10); HeroOutline(b); }));
         left.Children.Add(buttons);
         grid.Children.Add(left);
 
         // A sample card on the right, so it's clear what you'll get.
-        var sample = new Border { Width = 210, Margin = new Thickness(32, 0, 0, 0), CornerRadius = new CornerRadius(16), Padding = new Thickness(18), VerticalAlignment = VerticalAlignment.Center };
+        var sample = new Border { Width = 190, Margin = new Thickness(24, 0, 0, 0), CornerRadius = new CornerRadius(16), Padding = new Thickness(18), VerticalAlignment = VerticalAlignment.Center };
         sample.SetResourceReference(Border.BackgroundProperty, "Brush.SidebarCard");
         var sp = new StackPanel();
         var demo = new OtpAccount { Issuer = "Your site", Name = "you@example.com", Color = "#3B6FD4" };
@@ -215,6 +215,14 @@ public sealed class CodesView : UserControl
         grid.Children.Add(sample.At(1));
         hero.Child = grid;
         return hero;
+    }
+
+    /// <summary>An outline button that reads on the dark welcome card in both themes.</summary>
+    private static void HeroOutline(Button b)
+    {
+        b.Background = Brushes.Transparent;
+        b.SetResourceReference(ForegroundProperty, "Brush.HeroText");
+        b.SetResourceReference(BorderBrushProperty, "Brush.HeroMuted");
     }
 
     private static FrameworkElement NoMatches(string q)

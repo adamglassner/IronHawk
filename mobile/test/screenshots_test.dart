@@ -57,7 +57,13 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
       }
     }
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('screenshots/$name.png'));
+    debugDisableShadows = false; // real shadows in the pictures (tests draw them as outlines by default)
+    await tester.pump();
+    try {
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('screenshots/$name.png'));
+    } finally {
+      debugDisableShadows = true;
+    }
     await tester.pumpWidget(const SizedBox());
   }
 

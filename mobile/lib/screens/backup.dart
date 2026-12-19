@@ -33,7 +33,7 @@ class BackupScreen extends StatelessWidget {
         ]),
         const SizedBox(height: 14),
         const SectionCard(title: 'From your PC, one at a time', icon: Icons.computer_rounded, children: [
-          Hint("In IronHawk for Windows, open an account's menu (⋯) and choose Show QR code. Then tap Add › Scan QR code here. Nothing is sent over the internet."),
+          Hint("In IronHawk for Windows, open an account's menu and choose Show QR code. Then tap Add › Scan QR code here. Nothing is sent over the internet."),
         ]),
         const SizedBox(height: 14),
         SectionCard(title: 'Setup links (otpauth://)', icon: Icons.link_rounded, children: [
