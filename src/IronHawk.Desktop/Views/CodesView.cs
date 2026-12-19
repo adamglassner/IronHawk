@@ -17,6 +17,9 @@ public sealed class CodesView : UserControl
     private const double CardMin = 300, Gap = 16;
 
     private readonly WrapPanel _cards = new();
+    private readonly ContentControl _message = new() { Focusable = false };
+    private readonly StackPanel _headerButtons = new() { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+    private Button? _sort, _scan;
     private readonly StackPanel _root = new();
     private readonly TextBlock _subtitle = Ui.Text("", muted: true, size: 14);
     private readonly DispatcherTimer _timer = new(DispatcherPriority.Render);
@@ -26,6 +29,7 @@ public sealed class CodesView : UserControl
     {
         Content = _root;
         BuildHeader();
+        _root.Children.Add(_message);
         _root.Children.Add(_cards);
         _cards.SizeChanged += (_, _) => SizeCards();
         Rebuild();
@@ -39,9 +43,9 @@ public sealed class CodesView : UserControl
     private void BuildHeader()
     {
         var header = new DockPanel { Margin = new Thickness(0, 0, 0, 22) };
-        var buttons = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-        buttons.Children.Add(SortButton());
-        buttons.Children.Add(Ui.Button(Ic.QrCode, "Scan screen", click: (_, _) => MainWindow.Instance?.AddAccount(scanFirst: true),
+        var buttons = _headerButtons;
+        buttons.Children.Add(_sort = SortButton());
+        buttons.Children.Add(_scan = Ui.Button(Ic.QrCode, "Scan screen", click: (_, _) => MainWindow.Instance?.AddAccount(scanFirst: true),
             tooltip: "Find a setup QR code on your screen and add it").Also(b => b.Margin = new Thickness(8, 0, 10, 0)));
         buttons.Children.Add(Ui.Button(Ic.Add, "Add account", "PrimaryButton", (_, _) => MainWindow.Instance?.AddAccount()));
         DockPanel.SetDock(buttons, Dock.Right);
@@ -81,6 +85,7 @@ public sealed class CodesView : UserControl
     {
         _cards.Children.Clear();
         _live.Clear();
+        _message.Content = null;
         var all = Store.Accounts;
         string q = MainWindow.Instance?.Search ?? "";
         var shown = all.Where(a => q.Length == 0
@@ -97,14 +102,15 @@ public sealed class CodesView : UserControl
                 ? $"{list.Count} of {all.Count} accounts match “{q}”"
                 : $"{all.Count} account{(all.Count == 1 ? "" : "s")} · click a card to copy its code";
 
+        if (_sort != null && _scan != null) _sort.Visibility = _scan.Visibility = all.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
         if (all.Count == 0)
         {
-            _cards.Children.Add(EmptyState());
+            _message.Content = EmptyState();
             return;
         }
         if (list.Count == 0)
         {
-            _cards.Children.Add(NoMatches(q));
+            _message.Content = NoMatches(q);
             return;
         }
         long now = Otp.Now();
@@ -150,7 +156,7 @@ public sealed class CodesView : UserControl
 
     private static FrameworkElement EmptyState()
     {
-        var hero = new Border { CornerRadius = new CornerRadius(20), Padding = new Thickness(36, 32, 36, 32), Width = 760, HorizontalAlignment = HorizontalAlignment.Left };
+        var hero = new Border { CornerRadius = new CornerRadius(20), Padding = new Thickness(36, 32, 36, 32), MaxWidth = 980, HorizontalAlignment = HorizontalAlignment.Stretch };
         hero.SetResourceReference(Border.BackgroundProperty, "Brush.Hero");
         var grid = new Grid();
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -179,12 +185,12 @@ public sealed class CodesView : UserControl
             row.Children.Add(Ui.Wrap(steps[i], size: 13.5, lineHeight: 20).Also(t => { t.SetResourceReference(TextBlock.ForegroundProperty, "Brush.HeroText"); t.VerticalAlignment = VerticalAlignment.Center; }));
             left.Children.Add(row);
         }
-        var buttons = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 14, 0, 0) };
-        buttons.Children.Add(Ui.Button(Ic.QrCode, "Scan screen", "PrimaryButton", (_, _) => MainWindow.Instance?.AddAccount(scanFirst: true)).Also(b => b.Margin = new Thickness(0, 0, 10, 0)));
+        var buttons = new WrapPanel { Margin = new Thickness(0, 14, 0, 0) };
+        buttons.Children.Add(Ui.Button(Ic.QrCode, "Scan screen", "PrimaryButton", (_, _) => MainWindow.Instance?.AddAccount(scanFirst: true)).Also(b => b.Margin = new Thickness(0, 0, 10, 10)));
         buttons.Children.Add(Ui.Button(Ic.Key, "Enter a setup key", click: (_, _) => MainWindow.Instance?.AddAccount())
-            .Also(b => { b.SetResourceReference(ForegroundProperty, "Brush.HeroText"); b.SetResourceReference(BorderBrushProperty, "Brush.HeroMuted"); }));
+            .Also(b => { b.Margin = new Thickness(0, 0, 10, 10); b.SetResourceReference(ForegroundProperty, "Brush.HeroText"); b.SetResourceReference(BorderBrushProperty, "Brush.HeroMuted"); }));
         buttons.Children.Add(Ui.Button(Ic.Import, "Restore a backup", click: (_, _) => MainWindow.Instance?.GoTo("backup"))
-            .Also(b => { b.Margin = new Thickness(10, 0, 0, 0); b.SetResourceReference(ForegroundProperty, "Brush.HeroText"); b.SetResourceReference(BorderBrushProperty, "Brush.HeroMuted"); }));
+            .Also(b => { b.Margin = new Thickness(0, 0, 0, 10); b.SetResourceReference(ForegroundProperty, "Brush.HeroText"); b.SetResourceReference(BorderBrushProperty, "Brush.HeroMuted"); }));
         left.Children.Add(buttons);
         grid.Children.Add(left);
 
