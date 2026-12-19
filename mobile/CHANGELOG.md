@@ -2,7 +2,7 @@
 
 ## 1.0.0 (December 2026)
 
-First release.
+First release, alongside IronHawk for Windows 1.0.0. Backups move between the two.
 
 - Codes with a countdown ring and the next code near the end; tap to copy (marked sensitive, cleared after 30 seconds).
 - Add by scanning a QR code with the camera or from a picture, by typing the setup key, or by pasting a setup link, with a live preview before saving.
