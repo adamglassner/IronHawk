@@ -94,10 +94,13 @@ void main() {
   });
 
   testWidgets('cards show the right codes', (tester) async {
+    tester.view.physicalSize = const Size(1080, 4800); // tall enough for every card
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
     final s = makeState('light');
     await tester.pumpWidget(IronHawkApp(state: s, home: const HomeScreen(fixedTime: time)));
     await tester.pump();
-    for (final a in s.accounts.take(4)) {
+    for (final a in s.accounts) {
       final code = a.codeAt(time);
       final grouped = code.length == 8 ? '${code.substring(0, 4)} ${code.substring(4)}' : '${code.substring(0, 3)} ${code.substring(3)}';
       expect(find.text(grouped), findsOneWidget, reason: a.issuer);
